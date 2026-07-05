@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牛马嘴替艺术家</title>
+<meta name="description" content="把你心里的原话，翻译成高情商的体面表达。纯前端，无需 API，数据只存在你自己的浏览器。">
+<meta property="og:title" content="牛马嘴替艺术家">
+<meta property="og:description" content="心里那句话，交给专业嘴替来说。">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+
+:root{
+  --paper:#f7f3ea; --ink:#22201c; --accent:#8c2f24; --accent-soft:#b8503f;
+  --line:#d8d0bf; --gold:#9a7b2d; --card:#fffdf7;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Noto Sans SC', sans-serif;
+  min-height:100vh; padding-bottom:80px;
+}
+.serif{font-family:'Noto Serif SC', serif;}
+.latin{font-family:'TASA Explorer','Noto Sans SC',sans-serif;}
+
+header{max-width:720px; margin:0 auto; padding:48px 24px 8px; text-align:center;}
+.kicker{font-size:13px; letter-spacing:4px; color:var(--gold); text-transform:uppercase;}
+h1{font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(30px,6vw,44px); margin:10px 0 6px;}
+.tagline{color:#6b6355; font-size:15px;}
+.rule{width:64px; height:3px; background:var(--accent); margin:20px auto;}
+
+main{max-width:720px; margin:0 auto; padding:0 24px;}
+section{margin-top:34px;}
+.sec-title{font-family:'Noto Serif SC',serif; font-weight:700; font-size:15px; letter-spacing:2px; color:var(--accent); margin-bottom:12px;}
+
+/* theme switcher */
+.themes{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px;}
+.theme-btn{
+  border:1.5px solid var(--line); background:var(--card); border-radius:999px;
+  padding:8px 18px; font-size:14px; cursor:pointer; font-family:inherit; transition:.15s;
+}
+.theme-btn.on{border-color:var(--accent); background:var(--accent); color:#fff;}
+
+/* input */
+textarea{
+  width:100%; min-height:96px; border:1.5px solid var(--line); border-radius:14px;
+  background:var(--card); padding:16px; font-size:16px; font-family:inherit; resize:vertical;
+}
+textarea:focus{outline:none; border-color:var(--accent-soft);}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
+.chip{
+  border:1px dashed var(--line); background:transparent; border-radius:999px;
+  padding:5px 12px; font-size:13px; color:#6b6355; cursor:pointer; font-family:inherit;
+}
+.chip:hover{border-color:var(--accent-soft); color:var(--accent);}
+
+/* selectors */
+.opts{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px;}
+.opt{
+  border:1.5px solid var(--line); border-radius:12px; background:var(--card);
+  padding:12px 14px; cursor:pointer; transition:.15s;
+}
+.opt.on{border-color:var(--accent); box-shadow:0 2px 0 var(--accent);}
+.opt b{display:block; font-size:15px; margin-bottom:3px;}
+.opt span{font-size:12px; color:#8a816f; line-height:1.5;}
+#customScene{margin-top:10px; display:none; width:100%; border:1.5px solid var(--line); border-radius:10px; padding:10px 14px; font-size:14px; font-family:inherit; background:var(--card);}
+
+/* action */
+.go{
+  display:block; width:100%; margin-top:26px; padding:16px;
+  background:var(--ink); color:var(--paper); border:none; border-radius:14px;
+  font-size:17px; font-family:'Noto Serif SC',serif; font-weight:700; letter-spacing:3px; cursor:pointer;
+}
+.go:hover{background:#000;}
+.go:disabled{opacity:.55; cursor:wait;}
+
+/* result */
+.result{
+  display:none; margin-top:26px; background:var(--card); border:1.5px solid var(--line);
+  border-radius:16px; padding:26px; position:relative;
+}
+.result .mode-tag{
+  position:absolute; top:-12px; left:20px; background:var(--gold); color:#fff;
+  font-size:12px; letter-spacing:1px; padding:3px 12px; border-radius:999px;
+}
+.result .src{color:#8a816f; font-size:14px; text-decoration:line-through; margin-bottom:12px;}
+.result .out{font-family:'Noto Serif SC',serif; font-size:21px; font-weight:700; line-height:1.75;}
+.result .note{margin-top:14px; font-size:13px; color:#8a816f; border-top:1px dashed var(--line); padding-top:12px; line-height:1.7;}
+.rbtns{display:flex; gap:10px; margin-top:16px;}
+.rbtn{border:1.5px solid var(--line); background:transparent; border-radius:999px; padding:7px 16px; font-size:13px; cursor:pointer; font-family:inherit;}
+.rbtn:hover{border-color:var(--accent); color:var(--accent);}
+
+/* guide + board */
+.guide-item{background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:14px 18px; margin-bottom:10px; font-size:14px; line-height:1.8;}
+.guide-item b{color:var(--accent);}
+.board-item{display:flex; align-items:center; gap:12px; background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:8px;}
+.board-item .txts{flex:1; min-width:0;}
+.board-item .j{font-size:12px; color:#8a816f; text-decoration:line-through; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.board-item .s{font-size:14px; font-weight:500;}
+.vote{border:1.5px solid var(--line); background:transparent; border-radius:10px; padding:6px 12px; cursor:pointer; font-family:inherit; font-size:13px; white-space:nowrap;}
+.vote:hover{border-color:var(--gold); color:var(--gold);}
+.empty{color:#8a816f; font-size:13px; text-align:center; padding:16px;}
+
+footer{text-align:center; margin-top:60px; font-size:12px; color:#a79d89;}
+footer .latin{letter-spacing:1px;}
+@media (max-width:520px){ .opts{grid-template-columns:1fr 1fr;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker latin">Niuma Mouthpiece Artist</div>
+  <h1>牛马嘴替艺术家</h1>
+  <div class="tagline" id="themeTag">心里那句话，交给专业嘴替来说</div>
+  <div class="themes" id="themeBar"></div>
+  <div class="rule"></div>
+</header>
+
+<main>
+  <section>
+    <div class="sec-title">一、你心里的原话</div>
+    <textarea id="input" placeholder="直说无妨，这里没有外人…"></textarea>
+    <div class="chips" id="examples"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">二、火候</div>
+    <div class="opts" id="spice"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">三、场合</div>
+    <div class="opts" id="scene"></div>
+    <input id="customScene" placeholder="描述你的情境，例如：对前任的婚礼邀请">
+  </section>
+
+  <button class="go" id="go">开 始 包 装</button>
+
+  <div class="result" id="result">
+    <div class="mode-tag" id="modeTag"></div>
+    <div class="src" id="rSrc"></div>
+    <div class="out serif" id="rOut"></div>
+    <div class="note" id="rNote"></div>
+    <div class="rbtns">
+      <button class="rbtn" id="copy">复制体面版</button>
+      <button class="rbtn" id="again">换一种说法</button>
+      <button class="rbtn" id="save">收进名人堂</button>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-title">牛马说话指南</div>
+    <div id="guide"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">名人堂 · 得体语录</div>
+    <div id="board"></div>
+  </section>
+</main>
+
+<footer>
+  <span class="latin">Pure Front-end · No API · Data Stays in Your Browser</span><br>
+  纯前端规则引擎，数据只存在你自己的浏览器 · 自定义主题：编辑源码顶部 THEMES 即可
+</footer>
+
+<script>
+/* ============================================================
+   自定义主题入口：复制一个对象、改文案，就是一个新产品。
+   每个主题 = 标题 + 示例 + 模式模板库(按火候分档) + 指南 + 彩蛋
+   ============================================================ */
+const THEMES = [
+{
+  key:"decline",
+  title:"婉拒的艺术",
+  tagline:"把「我不想」翻译成对方还想谢谢你的样子",
+  examples:["不去","没钱还想让我白干？","周末别找我","我凭什么帮你","不想借","这婚礼我真的不想去","别再给我推销了","我很忙，走开"],
+  eggs:{
+    "不去":"感谢你想到我，这正是我近期最需要断舍离的那一类邀请。",
+    "没钱还想让我白干？":"我对这个项目的热情，暂时还没能覆盖它的成本结构。"
+  },
+  modes:[
+    {tag:"档期防御型", note:"用『已被占满的人生』挡掉一切，无可指摘。",
+     tpl:{
+      mild:["最近的安排比较满，这次恐怕要错过了，下次一定提前留位置给你。","我查了一下日程，那段时间刚好有既定安排，遗憾但只能割爱。"],
+      medium:["我的时间最近进入了严格的预算管理阶段，这一项暂时没能通过内部审批。","这件事很有意思，可惜它出现的时机和我的人生规划产生了排期冲突。"],
+      lethal:["我认真评估了它在我生命中的优先级，结论是：它值得一个比我更有空的人。","为了不辜负这件事，我决定把机会完整地留给更合适的人选——这是我能给它的最大尊重。"]
+     }},
+    {tag:"能力谦逊型", note:"表面自贬，实则抬走。责任归于『我不配』，对方无从施力。",
+     tpl:{
+      mild:["这件事我可能帮不到位，怕耽误你，你找更专业的人会更稳妥。","我对这个领域的理解还很浅，贸然参与反而添乱。"],
+      medium:["以我的水平接这件事，是对你标准的不尊重。","我认真想了想，我的参与大概率会拉低这件事的下限。"],
+      lethal:["你值得的是全情投入的支持，而我目前只能提供敷衍——我不愿意这样对你。","我一向只承诺我能兑现的事，所以这次请允许我诚实地缺席。"]
+     }},
+    {tag:"价值升维型", note:"把拒绝包装成原则与哲学，站在高处说不。",
+     tpl:{
+      mild:["我最近在练习只答应真正重要的事，希望你能理解这个小小的修行。","这段时间我在给生活做减法，很多好事都只能忍痛跳过。"],
+      medium:["我逐渐意识到，轻易答应是一种不负责任。这次我想对我们双方都负责一点。","说『好』很容易，但我更想给你一个诚实的『不』，这比虚假的答应珍贵。"],
+      lethal:["我拒绝的不是你，是那个答应之后不断内耗的自己。","成年人的体面，在于不让勉强的善意变成迟到的怨气——所以我选择现在就坦白。"]
+     }},
+    {tag:"反向感谢型", note:"先谢再拒，谢意越真诚，拒绝越无懈可击。",
+     tpl:{
+      mild:["真的很感谢你第一时间想到我，这次先让我遗憾一回，下次补上。","被你邀请本身已经很开心了，可惜这次实在腾不出手。"],
+      medium:["谢谢你的信任，正因为珍惜这份信任，我不想用一个心不在焉的『好』来应付它。","你的好意我收下了，事情本身请允许我退回。"],
+      lethal:["这份邀请最大的价值，是让我确认了我们的交情不需要靠我勉强自己来维系。","我会记住你找过我——并用不打扰你成功的方式来报答。"]
+     }}
+  ],
+  guide:[
+    "<b>第一式 · 档期是最好的铠甲：</b>没有人能审计你的日程。「刚好有安排」四个字，攻守兼备。",
+    "<b>第二式 · 自贬即自保：</b>「我水平不够」让对方无法反驳——难道他要说「你行的」然后承担后果吗？",
+    "<b>第三式 · 拒绝要趁早：</b>拖延式答应是慢性失信。体面的『不』永远好过迟到的『好』。",
+    "<b>第四式 · 谢意是缓冲垫：</b>感谢说得越具体，拒绝听起来越像深思熟虑而非嫌弃。"
+  ]
+},
+{
+  key:"client",
+  title:"甲方回复器",
+  tagline:"五彩斑斓的黑，也值得一封得体的回信",
+  examples:["这需求做不了","又要改？","不加钱就别加需求","你根本不知道自己要什么","这周五交不了","参考竞品？那你找竞品做啊","LOGO 放大再放大是要上天吗","免费试稿是吧"],
+  eggs:{
+    "又要改？":"收到，这一版的迭代诉求我已记录。为保证交付质量，我们同步更新一下排期与费用结构。",
+    "LOGO 放大再放大是要上天吗":"关于视觉层级：LOGO 的存在感已接近画面承载上限，再放大将触发「品牌自信过剩」的观感风险，建议维持现版。"
+  },
+  modes:[
+    {tag:"排期现实型", note:"不说做不到，只说『做到需要什么』。把难题翻译成账单。",
+     tpl:{
+      mild:["这个方向可以做，为了保证效果，交付时间需要相应顺延，我下午发您新的排期。","收到。这部分改动涉及前置环节返工，我先评估工作量再跟您确认时间。"],
+      medium:["需求本身没有问题，只是它对应的工作量和目前的合同范围出现了偏差，我整理一份增补报价给您。","我们完全尊重新的想法，同时也需要让排期和成本忠实地反映它。"],
+      lethal:["为了让每一个新想法都得到专业对待，我们的流程是：先评估、再报价、后执行。我今天内把这三样都发给您。","这个需求值得被认真实现，而认真是有价格的。"]
+     }},
+    {tag:"专业话术型", note:"用行业术语重写俗气冲突，让对方在知识落差里冷静。",
+     tpl:{
+      mild:["这个改法会影响整体视觉层级，我做两版对比给您看效果差异。","从用户动线角度，目前方案的转化路径更短，我建议保留主结构。"],
+      medium:["频繁变更核心诉求，在项目管理上属于范围蔓延（Scope Creep），我们需要先重新锚定需求基线。","把竞品元素直接迁移，会产生品牌资产稀释的风险，建议做差异化转译而非平移。"],
+      lethal:["我们面对的不是审美分歧，而是需求定义权的悬置。建议先开一次需求对齐会，把决策链确认下来。","为避免成本外部化持续发生，本轮起所有口头需求以书面确认为准。"]
+     }},
+    {tag:"边界重申型", note:"温和但寸步不让。把『不行』说成流程，而流程没有感情。",
+     tpl:{
+      mild:["这部分超出了本期约定范围，我们可以放进二期优化清单。","理解您的急迫，本周的交付清单已经锁定，新增项我记入下一轮。"],
+      medium:["按合同，本项目包含两轮修改，目前是第三轮。我把增补条款发您过目。","免费试稿不在我们的合作方式里——成熟的判断依据是案例，而不是无偿劳动。"],
+      lethal:["我们非常乐意继续服务，前提是服务发生在合同里。","您购买的是我的专业判断，如果每一步都由您决定，那您购买的只是我的手——手是不单卖的。"]
+     }},
+    {tag:"以退为进型", note:"表面顺从，把后果温柔地放回对方桌上。",
+     tpl:{
+      mild:["可以按您说的调整，我同步标注一下这版与原方案的效果差异，供您最终定夺。","好的，那我按新方向执行，原方案我留档，万一需要随时可以回退。"],
+      medium:["没问题，我们按您的意见改。为了权责清晰，这一版的效果数据我们单独归档记录。","尊重您的决定。上线后如果指标有波动，我们可以快速切回专业建议版。"],
+      lethal:["您是对的——这句话我先放在这里，三个月后的数据会告诉我们它值多少钱。","我完全执行您的版本，并为它准备了一份详尽的免责备忘。"]
+     }}
+  ],
+  guide:[
+    "<b>第一式 · 把情绪翻译成账单：</b>「又要改」不值得生气，值得报价。金额是最冷静的语言。",
+    "<b>第二式 · 术语是防弹衣：</b>「范围蔓延」「需求基线」「成本外部化」——说人话会吵架，说术语只会开会。",
+    "<b>第三式 · 流程没有感情：</b>拒绝一个人很难，执行一条流程很轻松。把边界写进流程里。",
+    "<b>第四式 · 留档即留退路：</b>「按您说的办」后面永远跟一句「我先留档」。温柔，且有备份。"
+  ]
+}
+];
+
+const SPICE=[
+  {key:"mild", name:"微酸", desc:"几乎听不出来，事后回味才惊觉不对"},
+  {key:"medium", name:"中酸", desc:"标准高情商牛马，当下微妙的不舒服"},
+  {key:"lethal", name:"剧毒", desc:"优雅、致命、滴水不漏"}
+];
+const SCENES=[
+  {key:"work", name:"职场正式", desc:"这句话可能被写进会议记录", wrap:(t)=>t},
+  {key:"social", name:"社交网络", desc:"公开留言，全世界都在截图", wrap:(t)=>t+" 🙏"},
+  {key:"elder", name:"对长辈上位", desc:"表面必须恭敬，辈分绝对安全", wrap:(t)=>"您说得对，"+t},
+  {key:"custom", name:"自定…", desc:"描述情境，嘴替自行拿捏", wrap:(t)=>t}
+];
+const LOADING=["正在进行社交包装…","正在稀释情绪攻击性…","正在保留您的品格与面子…","正在把责任优雅归位…"];
+
+/* ---------- state ---------- */
+let theme=THEMES[0], spice="medium", scene="work", lastModeIdx=-1;
+
+/* ---------- render controls ---------- */
+const $=(id)=>document.getElementById(id);
+function renderThemeBar(){
+  $("themeBar").innerHTML=THEMES.map(t=>`<button class="theme-btn ${t.key===theme.key?'on':''}" data-k="${t.key}">${t.title}</button>`).join("");
+  [...$("themeBar").children].forEach(b=>b.onclick=()=>{theme=THEMES.find(t=>t.key===b.dataset.k); applyTheme();});
+}
+function applyTheme(){
+  $("themeTag").textContent=theme.tagline;
+  $("examples").innerHTML=theme.examples.map(e=>`<button class="chip">${e}</button>`).join("");
+  [...$("examples").children].forEach(c=>c.onclick=()=>{$("input").value=c.textContent;});
+  $("guide").innerHTML=theme.guide.map(g=>`<div class="guide-item">${g}</div>`).join("");
+  $("result").style.display="none";
+  renderThemeBar(); renderBoard();
+}
+function renderOpts(el, list, cur, onPick){
+  el.innerHTML=list.map(o=>`<div class="opt ${o.key===cur?'on':''}" data-k="${o.key}"><b>${o.name}</b><span>${o.desc}</span></div>`).join("");
+  [...el.children].forEach(d=>d.onclick=()=>onPick(d.dataset.k));
+}
+function refreshOpts(){
+  renderOpts($("spice"),SPICE,spice,k=>{spice=k;refreshOpts();});
+  renderOpts($("scene"),SCENES,scene,k=>{scene=k;refreshOpts();$("customScene").style.display=k==="custom"?"block":"none";});
+}
+
+/* ---------- mock engine ---------- */
+function translate(input){
+  if(theme.eggs[input.trim()]) return {out:theme.eggs[input.trim()], tag:"彩蛋 · 官方钦定", note:"这句是本嘴替工作室的镇店名译。"};
+  let idx;
+  do{ idx=Math.floor(Math.random()*theme.modes.length); }while(theme.modes.length>1&&idx===lastModeIdx);
+  lastModeIdx=idx;
+  const mode=theme.modes[idx];
+  const pool=mode.tpl[spice];
+  let out=pool[Math.floor(Math.random()*pool.length)];
+  const sc=SCENES.find(s=>s.key===scene);
+  if(scene!=="custom") out=sc.wrap(out);
+  const noteScene=scene==="custom"?($("customScene").value||"自定情境"):sc.name;
+  return {out, tag:mode.tag, note:`使用模式：${mode.tag} —— ${mode.note}　·　场合：${noteScene}　·　火候：${SPICE.find(s=>s.key===spice).name}`};
+}
+
+/* ---------- interactions ---------- */
+let lastInput="";
+$("go").onclick=()=>{
+  const v=$("input").value.trim();
+  if(!v){$("input").focus();return;}
+  lastInput=v;
+  const btn=$("go"); btn.disabled=true;
+  let i=0; btn.textContent=LOADING[0];
+  const tick=setInterval(()=>{btn.textContent=LOADING[++i%LOADING.length];},350);
+  setTimeout(()=>{
+    clearInterval(tick); btn.disabled=false; btn.textContent="开 始 包 装";
+    const r=translate(v);
+    $("modeTag").textContent=r.tag; $("rSrc").textContent=v;
+    $("rOut").textContent=r.out; $("rNote").textContent=r.note;
+    $("result").style.display="block";
+    $("result").scrollIntoView({behavior:"smooth",block:"center"});
+  }, 1100);
+};
+$("again").onclick=()=>{ if(lastInput){ const r=translate(lastInput); $("modeTag").textContent=r.tag; $("rOut").textContent=r.out; $("rNote").textContent=r.note; } };
+$("copy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("rOut").textContent); $("copy").textContent="已复制 ✓"; setTimeout(()=>$("copy").textContent="复制体面版",1200);}catch(e){} };
+
+/* ---------- hall of fame (localStorage, cap 100, top20 shown) ---------- */
+const KEY="niuma-zuiti-board";
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return[];}};
+const store=(d)=>{try{localStorage.setItem(KEY,JSON.stringify(d.slice(0,100)));}catch(e){}};
+$("save").onclick=()=>{
+  const d=load();
+  d.push({t:theme.key, j:$("rSrc").textContent, s:$("rOut").textContent, v:1, ts:Date.now()});
+  store(d); renderBoard();
+  $("save").textContent="已收录 ✓"; setTimeout(()=>$("save").textContent="收进名人堂",1200);
+};
+function esc(s){const d=document.createElement("div"); d.textContent=s; return d.innerHTML;}
+function renderBoard(){
+  const d=load().filter(x=>x.t===theme.key).sort((a,b)=>b.v-a.v).slice(0,20);
+  $("board").innerHTML=d.length?d.map(x=>`
+    <div class="board-item">
+      <div class="txts"><div class="j">${esc(x.j)}</div><div class="s serif">${esc(x.s)}</div></div>
+      <button class="vote" data-ts="${x.ts}">▲ ${x.v}</button>
+    </div>`).join(""):`<div class="empty">还没有语录。做出第一句体面的话，然后「收进名人堂」。</div>`;
+  [...document.querySelectorAll(".vote")].forEach(b=>b.onclick=()=>{
+    const d=load(); const it=d.find(x=>String(x.ts)===b.dataset.ts); if(it){it.v++; store(d); renderBoard();}
+  });
+}
+
+/* ---------- init ---------- */
+applyTheme(); refreshOpts();
+</script>
+</body>
+</html>
